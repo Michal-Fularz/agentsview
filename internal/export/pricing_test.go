@@ -1794,6 +1794,33 @@ func TestPricingResolverResolvesGeminiDisplayNames(t *testing.T) {
 	})
 }
 
+func TestPricingResolverResolvesGeminiHelium(t *testing.T) {
+	resolver := NewPricingResolver([]EffectivePricingRow{{
+		ModelPattern: "gemini/gemini-helium",
+		Rates: ModelRates{
+			InputPerMTok:     money.MustParseDollars("1.50"),
+			OutputPerMTok:    money.MustParseDollars("7.50"),
+			CacheReadPerMTok: money.MustParseDollars("0.075"),
+			Source:           PricingRowSourceFetched,
+		},
+	}})
+	for _, model := range []string{
+		"Gemini Helium (High)",
+		"gemini-helium",
+		"gemini-4-helium",
+	} {
+		t.Run(model, func(t *testing.T) {
+			priced, lookup := resolver.ResolveAt(model, model, time.Time{})
+			require.True(t, lookup.OK, "%s should resolve", model)
+			assert.Equal(t, model, priced)
+			assert.Equal(t, "gemini/gemini-helium", lookup.Pattern)
+			assert.Equal(t, money.MustParseDollars("1.50"), lookup.Rates.InputPerMTok)
+			assert.Equal(t, money.MustParseDollars("7.50"), lookup.Rates.OutputPerMTok)
+			assert.Equal(t, money.MustParseDollars("0.075"), lookup.Rates.CacheReadPerMTok)
+		})
+	}
+}
+
 func TestPricingResolverResolvesGemini31Pro(t *testing.T) {
 	genAI, err := pricingpkg.ParseGenAIPrices([]byte(`[
 		{

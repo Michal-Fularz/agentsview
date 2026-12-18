@@ -1107,11 +1107,12 @@ func resolveAntigravityGenerationModel(
 //
 // Antigravity stores human display labels with parenthesized reasoning levels
 // in ChatModelMetadata.model_display_name (field 21, e.g.
-// "Gemini 4 Neon (High)", "Gemini 4 Neon (Low)", "Gemini 3.5 Flash (High)"),
-// wire or serving identifiers in ChatModelMetadata.response_model (field 19,
-// e.g. "gemini-4-neon", "gemini-3-flash-a", "gemini-3.7-flash-exp-b"), and
-// effort-qualified slugs in ExecutorMetadata (field 28, e.g.
-// "gemini-4-neon-high", "gemini-3.7-flash-high").
+// "Gemini 4 Neon (High)", "Gemini 4 Neon (Low)", "Gemini 3.5 Flash (High)",
+// "Gemini Helium (High)"), wire or serving identifiers in
+// ChatModelMetadata.response_model (field 19, e.g. "gemini-4-neon",
+// "gemini-3-flash-a", "gemini-3.7-flash-exp-b"), and effort-qualified slugs in
+// ExecutorMetadata (field 28, e.g. "gemini-4-neon-high",
+// "gemini-3.7-flash-high", "gemini-helium-high").
 //
 // Storing the base model slug in model and the reasoning level in
 // reasoning_effort keeps all effort levels of one model grouped together in

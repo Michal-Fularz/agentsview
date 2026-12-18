@@ -25,8 +25,9 @@ import (
 // removes the temporary Bedrock Astra row now supplied by the snapshot.
 // Version 7 adds a Muse Wonder row, which the pinned snapshot lacks.
 // Version 8 adds an Amazon Bedrock Ergo 1.0 row under the model id OpenCode
-// reports, which the pinned snapshot lacks.
-const supplementalVersion = "8"
+// reports, which the pinned snapshot lacks. Version 9 adds a Gemini Helium
+// row, which the pinned snapshot lacks.
+const supplementalVersion = "9"
 
 // Canonical pricing models runtime aliases resolve to.
 // KimiK26Canonical exists in the embedded LiteLLM snapshot;
@@ -92,13 +93,14 @@ type FixedPricingAlias struct {
 // writes k2d6-agent for the K2.6 era. Codex also writes codex-auto-review for
 // auto-review threads and doesn't say which model serves them. Muse Code
 // writes bare Muse Spark ids that match both the meta/ and openrouter/meta/
-// catalog rows, so they map to Meta's own rows. LiteLLM lists Gemini 4 models
-// only under provider-qualified prefixes (gemini/, vertex_ai/, github_copilot/),
-// so bare Gemini 4 ids map to Google's gemini/ rows for flat fallback while
-// GenAI Prices still matches them through Google's provider rules. Both GenAI
-// Prices and Google's LiteLLM rows list Gemini 3.1 Pro under
-// gemini-3.1-pro-preview, so bare gemini-3.1-pro maps to that preview row
-// instead of falling back to an unrelated provider row or going unpriced. A
+// catalog rows, so they map to Meta's own rows. LiteLLM lists Gemini 4 and
+// Helium models only under provider-qualified prefixes (gemini/, vertex_ai/,
+// github_copilot/), so bare ids map to Google's gemini/ rows for flat fallback
+// while GenAI Prices still matches them through Google's provider rules. Google
+// also exposes gemini-4-helium as an alternate id for gemini-helium, so it maps
+// to the same row. Both GenAI Prices and Google's LiteLLM rows list Gemini 3.1
+// Pro under gemini-3.1-pro-preview, so bare gemini-3.1-pro maps to that preview
+// row instead of falling back to an unrelated provider row or going unpriced. A
 // static supplemental rate row for these names would hide later catalog updates
 // for the canonical model, including Pydantic time-window rates.
 var fixedPricingAliases = []FixedPricingAlias{
@@ -117,8 +119,10 @@ var fixedPricingAliases = []FixedPricingAlias{
 	{Name: "gemini-3.1-pro", Canonical: "gemini-3.1-pro-preview", Exact: true},
 	{Name: "gemini-4-argon", Canonical: "gemini/gemini-4-argon", Exact: true},
 	{Name: "gemini-4-carbon", Canonical: "gemini/gemini-4-carbon", Exact: true},
+	{Name: "gemini-4-helium", Canonical: "gemini/gemini-helium", Exact: true},
 	{Name: "gemini-4-hydrogen", Canonical: "gemini/gemini-4-hydrogen", Exact: true},
 	{Name: "gemini-4-neon", Canonical: "gemini/gemini-4-neon", Exact: true},
+	{Name: "gemini-helium", Canonical: "gemini/gemini-helium", Exact: true},
 }
 
 // DateAliasedModels returns the sorted unqualified date-ambiguous
@@ -349,6 +353,18 @@ var supplementalPricing = []ModelPricing{
 		OutputPerMTok:        money.MustParseDollars("3.00"),
 		CacheCreationPerMTok: money.MustParseDollars("1.25"),
 		CacheReadPerMTok:     money.MustParseDollars("0.03"),
+	},
+	{
+		// Google publishes gemini-helium at input 1.50, output 7.50
+		// (including thinking), and cache read 0.075 USD per MTok;
+		// read 2026-12-18 from
+		// https://ai.google.dev/gemini-api/docs/models/gemini-helium#pricing.
+		// Explicit caching is not supported, so cache creation is zero.
+		ModelPattern:         "gemini/gemini-helium",
+		InputPerMTok:         money.MustParseDollars("1.50"),
+		OutputPerMTok:        money.MustParseDollars("7.50"),
+		CacheCreationPerMTok: money.Money{},
+		CacheReadPerMTok:     money.MustParseDollars("0.075"),
 	},
 }
 

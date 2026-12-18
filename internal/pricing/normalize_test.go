@@ -256,6 +256,7 @@ func TestResolveRejectsArbitrarySubstrings(t *testing.T) {
 func TestDisplayNameModelID(t *testing.T) {
 	cases := map[string]string{
 		"Gemini 4 Neon (High)":        "gemini-4-neon",
+		"Gemini Helium (High)":        "gemini-helium",
 		"Gemini 4 Argon (Medium)":     "gemini-4-argon",
 		"Gemini 3.5 Flash (Low)":      "gemini-3.5-flash",
 		"Gemini 2.5 Pro":              "gemini-2.5-pro",

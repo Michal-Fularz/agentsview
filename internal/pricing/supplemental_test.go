@@ -126,6 +126,48 @@ func TestSupplementalPricing_AmazonErgo(t *testing.T) {
 	assertFlatPricing(t, want, match.Value)
 }
 
+// TestPricingGeminiHelium verifies that bare Gemini Helium ids and its
+// decorated display name resolve to the supplemental Google row, including the
+// alternate gemini-4-helium id, while provider-qualified spellings pass
+// through unchanged. Rates are Google's published Standard list prices, read
+// 2026-12-18 from
+// <https://ai.google.dev/gemini-api/docs/models/gemini-helium#pricing>.
+func TestPricingGeminiHelium(t *testing.T) {
+	assert.Equal(t, "gemini/gemini-helium",
+		CanonicalModelForDate("gemini-helium", time.Time{}))
+	assert.Equal(t, "gemini/gemini-helium",
+		CanonicalModelForDate("gemini-4-helium", time.Time{}))
+	assert.Empty(t, CanonicalModelForDate("vertex_ai/gemini-helium", time.Time{}))
+
+	byPattern := make(map[string]ModelPricing)
+	for _, p := range requireEmbeddedFallbackPricing(t) {
+		byPattern[p.ModelPattern] = p
+	}
+
+	want := ModelPricing{
+		ModelPattern:     "gemini/gemini-helium",
+		InputPerMTok:     money.MustParseDollars("1.50"),
+		OutputPerMTok:    money.MustParseDollars("7.50"),
+		CacheReadPerMTok: money.MustParseDollars("0.075"),
+	}
+	for _, model := range []string{
+		"gemini-helium",
+		"gemini-4-helium",
+		"gemini/gemini-helium",
+		"Gemini Helium (High)",
+	} {
+		t.Run(model, func(t *testing.T) {
+			canonical := DisplayNameModelID(model)
+			if mapped := CanonicalModelForDate(canonical, time.Time{}); mapped != "" {
+				canonical = mapped
+			}
+			match := ResolveMatch(canonical, byPattern)
+			require.True(t, match.OK, "%q found no pricing", model)
+			assertFlatPricing(t, want, match.Value)
+		})
+	}
+}
+
 // TestPricingMuseModels pins how Muse Code's reported model ids price.
 // Bare Muse Spark ids match both meta/ and openrouter/meta/ catalog rows,
 // so fixed aliases send them to Meta's rows. Muse Wonder is absent from
@@ -411,6 +453,7 @@ func TestFallbackPricing_AliasTargetsResolvable(t *testing.T) {
 		BedrockGPT56TerraCanonical,
 		GPT6AstraCanonical,
 		"gemini-3.1-pro-preview",
+		"gemini/gemini-helium",
 	} {
 		_, ok := byPattern[model]
 		require.True(t, ok,
