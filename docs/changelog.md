@@ -1,5 +1,5 @@
 ---
-last_edited: 2026-12-15
+last_edited: 2026-12-18
 title: Changelog
 description: Release history for AgentsView
 ---
@@ -18,6 +18,9 @@ The latest release is
 - OpenCode sessions that report `amazon/ergo-1.0` now show estimated cost at
   Amazon Bedrock Global cross-Region list rates instead of `$0`. Existing
   databases pick up the new rate on startup.
+- Gemini Helium sessions now show estimated cost at Google's published list
+  rates instead of `$0` and report context pressure against the model's
+  1M-token window. Existing databases pick up the new rate on startup.
 
 ## 0.52.0
 

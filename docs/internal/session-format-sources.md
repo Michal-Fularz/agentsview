@@ -2350,7 +2350,8 @@ fixtures retain this field; missing identities remain source-local.
 - **Usage and cost:** Message usage stores input, output, cached, thoughts,
   tool, and total tokens derived from Gemini API usage metadata. Some records
   are cumulative or streamed, so Agentsview normalizes deltas. Model IDs are
-  available; monetary cost is catalog-derived.
+  available and stored verbatim, including newly released ids such as
+  `gemini-helium`; monetary cost is catalog-derived.
 - **Usage-only records (checked 2026-11-11 at the pinned commit, low
   priority):**
   [geminiChat.ts](https://github.com/google-gemini/gemini-cli/blob/acae7124bdd849e554eaa5e090199a0cf08cd782/packages/core/src/core/geminiChat.ts#L1306-L1322)
@@ -6306,7 +6307,14 @@ schemas keep their existing ordering behavior.
   Agentsview normalizes display labels and effort-qualified slugs into a base
   model slug (`gemini-4-neon`, `gemini-3.5-flash`, `gemini-3.7-flash`) and
   stores the reasoning level (`high`, `low`, `medium`, `minimal`, `xhigh`,
-  `max`, `thinking`) in `messages.reasoning_effort`. Observed serving canary
+  `max`, `thinking`) in `messages.reasoning_effort`. Gemini Helium (checked
+  2026-12-18) uses the same convention: Antigravity 1.6.0 exposes
+  `gemini-helium` as `Gemini Helium` with effort levels `low`, `medium`,
+  `high`, and `xhigh`, so labels and executor slugs such as
+  `Gemini Helium (High)` and `gemini-helium-high` normalize to `gemini-helium`
+  with effort `high` (see the
+  [Gemini Helium model page](https://ai.google.dev/gemini-api/docs/models/gemini-helium)).
+  Observed serving canary
   suffixes (such as `-exp-b`) still normalize against the covering executor
   model while preserving distinct product models ending in generic `-exp`
   (such as `gemini-2.0-flash-exp`). Data version 186 reparses existing

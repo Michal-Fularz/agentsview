@@ -241,3 +241,26 @@ func TestSeedFallbackPricing_UpgradesExistingDBWithAmazonErgoRow(t *testing.T) {
 	assert.Equal(t, money.MustParseDollars("1.25"), row.CacheCreationPerMTok)
 	assert.Equal(t, money.MustParseDollars("0.03"), row.CacheReadPerMTok)
 }
+
+// TestSeedFallbackPricing_UpgradesExistingDBWithGeminiHeliumRow proves
+// databases seeded before the Gemini Helium row gain it on startup without a
+// resync.
+func TestSeedFallbackPricing_UpgradesExistingDBWithGeminiHeliumRow(t *testing.T) {
+	database := newTestDB(t)
+	require.NoError(t, pricingrefresh.SeedFallback(database))
+	require.NoError(t, database.DeleteModelPricing([]string{"gemini/gemini-helium"}))
+	require.NoError(t, database.SetPricingMeta("_fallback_version",
+		pricing.FallbackVersion+"+supplemental-8"))
+	row, err := database.GetModelPricing("gemini/gemini-helium")
+	require.NoError(t, err)
+	require.Nil(t, row)
+
+	require.NoError(t, pricingrefresh.SeedFallback(database))
+
+	row, err = database.GetModelPricing("gemini/gemini-helium")
+	require.NoError(t, err)
+	require.NotNil(t, row, "gemini/gemini-helium must be seeded after the version bump")
+	assert.Equal(t, money.MustParseDollars("1.50"), row.InputPerMTok)
+	assert.Equal(t, money.MustParseDollars("7.50"), row.OutputPerMTok)
+	assert.Equal(t, money.MustParseDollars("0.075"), row.CacheReadPerMTok)
+}

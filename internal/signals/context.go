@@ -158,6 +158,7 @@ var contextWindowSizes = map[string]int{
 	"gemini-4-live-translate":        16_384,
 	"gemini-4-live":                  131_072,
 	"gemini-4":                       1_000_000,
+	"gemini-helium":                  1_000_000,
 	"gemini-3.8-live":                131_072,
 	"gemini-3.5-live-translate":      131_072,
 	"gemini-3.1-flash-live":          131_072,

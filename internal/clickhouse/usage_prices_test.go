@@ -48,6 +48,15 @@ func TestUsageLookupModelResolvesGemini4(t *testing.T) {
 		chUsageLookupModel("vertex_ai/gemini-4-neon", "2026-11-21T12:00:00Z"))
 }
 
+func TestUsageLookupModelResolvesGeminiHelium(t *testing.T) {
+	assert.Equal(t, "gemini/gemini-helium",
+		chUsageLookupModel("gemini-helium", "2026-12-18T12:00:00Z"))
+	assert.Equal(t, "gemini/gemini-helium",
+		chUsageLookupModel("gemini-4-helium", "2026-12-18T12:00:00Z"))
+	assert.Equal(t, "vertex_ai/gemini-helium",
+		chUsageLookupModel("vertex_ai/gemini-helium", "2026-12-18T12:00:00Z"))
+}
+
 func TestUsageLookupModelResolvesGemini31Pro(t *testing.T) {
 	assert.Equal(t, "gemini-3.1-pro-preview",
 		chUsageLookupModel("gemini-3.1-pro", "2026-11-21T12:00:00Z"))
