@@ -22,6 +22,9 @@ The latest release is
 - OpenCode sessions that report `amazon/ergo-1.0` now show estimated cost at
   Amazon Bedrock Global cross-Region list rates instead of `$0`. Existing
   databases pick up the new rate on startup.
+- Gemini Helium sessions now report context pressure against the model's
+  1M-token window instead of leaving pressure unavailable. Existing databases
+  recompute the signals on startup.
 
 ## 0.52.0
 
